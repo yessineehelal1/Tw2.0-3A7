@@ -18,7 +18,7 @@ class Appointment(models.Model):
 
     reason=models.TextField()
 
-    prescription=models.FileField(upload_to='prescriptions/',blank=True, validators=[FileExtensionValidator(allowed_extensions=['pdf'])])
+    prescription=models.FileField(upload_to='prescriptions/',blank=True, validators=[FileExtensionValidator(allowed_extensions=['pdf'],message="Seuls les fichiers PDF sont autorisés.")])
 
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
 
@@ -46,6 +46,9 @@ class Appointment(models.Model):
                 raise ValidationError({
                     'appointment_date': "La date du rendez-vous doit être dans le futur."
                 })
+
+    def __str__(self):
+        return f"Rendez-vous du {self.appointment_date}"
 
     class Meta:
         constraints = [

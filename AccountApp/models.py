@@ -15,16 +15,40 @@ def validate_past_date(value):
 
 class Doctor(User):
 
-    license_number = models.CharField(max_length=6,unique=True,validators=[MinLengthValidator(6)])
+    license_number = models.CharField(max_length=6,unique=True,
+                validators=[RegexValidator(
+                    regex=r'^\d{6}$',
+                    message="Le numéro de licence doit contenir exactement 6 chiffres."
+            )])
 
-    phone = models.CharField(max_length=8,validators=[RegexValidator(r'^\d{8}$')])
+    phone = models.CharField(max_length=8,
+            validators=[
+                RegexValidator(
+                    regex=r'^\d{8}$',
+                    message="Le numéro de téléphone doit contenir exactement 8 chiffres."
+                )
+            ])
 
     specialties = models.ManyToManyField('Specialty',related_name='doctors')
 
+    def __str__(self):
+        return f"{self.username} - Licence : {self.license_number}"
+
 class Patient(User):
-    national_id=models.CharField(max_length=8,unique=True,validators=[RegexValidator(r'^\d{8}$')])
-    phone=models.CharField(max_length=8,validators=[RegexValidator(r'^\d{8}$')])
+    national_id=models.CharField(max_length=8,unique=True,
+                validators=[RegexValidator(regex=r'^\d{8}$',message="Le numéro d'identité doit contenir exactement 8 chiffres.")
+                ])
+
+    phone=models.CharField(max_length=8,
+                validators=[RegexValidator(
+                    regex=r'^\d{8}$',
+                    message="Le numéro de téléphone doit contenir exactement 8 chiffres."
+                )])
+
     birth_date = models.DateField(validators=[validate_past_date])
+
+    def __str__(self):
+        return f"{self.username} - Identifiant : {self.national_id}"
 
 class Specialty(models.Model):
     name=models.CharField(max_length=255)
