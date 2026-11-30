@@ -7,6 +7,10 @@ from django.core.exceptions import ValidationError
 
 # Create your models here.
 class User(AbstractUser):
+    class Meta:
+        verbose_name = "Utilisateur"
+        verbose_name_plural = "Utilisateurs"
+
     pass
 
 def validate_past_date(value):
@@ -31,6 +35,10 @@ class Doctor(User):
 
     specialties = models.ManyToManyField('Specialty',related_name='doctors')
 
+    class Meta:
+        verbose_name = "Médecin"
+        verbose_name_plural = "Médecins"
+
     def __str__(self):
         return f"{self.username} - Licence : {self.license_number}"
 
@@ -47,8 +55,17 @@ class Patient(User):
 
     birth_date = models.DateField(validators=[validate_past_date])
 
+    class Meta:
+        verbose_name = "Patient"
+        verbose_name_plural = "Patients"
+
     def __str__(self):
         return f"{self.username} - Identifiant : {self.national_id}"
 
+
 class Specialty(models.Model):
     name=models.CharField(max_length=255)
+
+    class Meta:
+        verbose_name = "Spécialités",
+        verbose_name_plural = "Spécialité"

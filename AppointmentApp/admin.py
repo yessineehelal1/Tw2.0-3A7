@@ -1,9 +1,28 @@
-# Register your models here.
 
 from django.contrib import admin
+from django.utils import timezone
+from datetime import timedelta
 
 from .models import Appointment
 
+# Register your models here.
+class DateAppointementFilter(admin.SimpleListFilter):
+    title = "Date du RDV"
+    parameter_name = "filter"
+    def lookups(self, request, queryset):
+        return [('today', 'Today'), ('upcoming', 'Upcoming'), ('week', 'This week') ]
+    def queryset(self, request, queryset):
+        today = timezone.now().date()
+        if self.value() == 'today':
+            return queryset.filter(appointment_date=today)
+        if self.value() == 'upcoming':
+            return queryset.filter(appointment_date__gt=today)
+        if self.value() == 'week':
+            start=today-timedelta(days=today.weekday())
+            end=today+timedelta(days=6)
+            return queryset.filter(appointment_date_range=(start, end))
+
+        return queryset
 
 # Action pour confirmer plusieurs rendez-vous
 @admin.action(description="Confirmer les rendez-vous sélectionnés")
@@ -25,7 +44,7 @@ class AppointmentAdmin(admin.ModelAdmin):
         'patient'
     )
 
-    list_filter = ('status', 'appointment_date')
+    list_filter = ('status', 'appointment_date', DateAppointementFilter)
 
     search_fields = (
         'reason',
