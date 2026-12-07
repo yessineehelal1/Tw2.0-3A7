@@ -1,9 +1,11 @@
 from django.http import HttpResponse, Http404
-from django.shortcuts import render
-from django.urls import reverse_lazy
-from django.views.generic import ListView, CreateView
-
-from AccountApp.models import Doctor
+from django.shortcuts import render, get_object_or_404
+from django.urls import reverse, reverse_lazy
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView
+from django import forms
+from AccountApp.models import Doctor, Patient
+from AppointmentApp.models import Appointment
+from AppointmentApp.forms import AppointmentForm
 
 
 # Create your views here.
@@ -34,4 +36,42 @@ class AddDoctorView(CreateView):
     template_name = 'accounts/form.html'
     fields = '__all__'
     context_object_name = 'doctors'
-    success_url = reverse_lazy("listDoctor")
+    success_url = reverse_lazy("listeDoctors")
+
+    def get_form(self , form_class=None):
+        form = super().get_form(form_class)
+        form.fields['password'].widget=forms.PasswordInput()
+        return form
+
+class ListPatient(ListView):
+    model = Patient
+    template_name='accounts/liste_patient.html'
+    context_object_name='patients'
+
+class MesRdvs(ListView):
+    #model = Appointment
+    context_object_name = 'rendez_vous'
+    template_name = 'accounts/RendezVousByPatient.html'
+    def get_queryset(self):
+        self.patient = get_object_or_404(Patient,pk=self.kwargs['user_id'])
+        return (Appointment.objects.filter(patient=self.patient).select_related('doctor'))
+
+    def get_context_data(self, **kwargs):
+        context=super().get_context_data(**kwargs)
+        context['patient']=self.patient
+        return context
+
+class UpdateRdvView(UpdateView):
+    model=Appointment
+    form_class=AppointmentForm
+    template_name='accounts/rdv_patient_form.html'
+
+    def get_success_url(self):
+        return reverse('listeRendezVous', kwargs={'user_id': self.object.patient_id})
+
+class DeleteAppointement(DeleteView):
+    model = Appointment
+    template_name = 'accounts/confirm_rdv.html'
+
+    def get_success_url(self):
+        return reverse('listeRendezVous', kwargs={'user_id': self.object.patient_id})

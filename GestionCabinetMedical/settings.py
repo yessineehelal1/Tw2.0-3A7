@@ -134,3 +134,9 @@ AUTH_USER_MODEL = 'AccountApp.User'
 MEDIA_URL = '/media/'
 
 MEDIA_ROOT = BASE_DIR / 'media'
+
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'listePatients'
+
+LOGOUT_REDIRECT_URL = 'login'
+LOGOUT_URL = 'logout'

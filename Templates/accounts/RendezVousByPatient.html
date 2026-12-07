@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Rendez-vous du patient{% endblock %}
+{% block content %}
+
+<h1>Rendez-vous de {{ patient.first_name }} {{ patient.last_name }} ({{ patient.username }})</h1>
+<p>CIN : {{ patient.national_id }} - Tél : {{ patient.phone }}</p>
+
+<h2>Liste des rendez-vous</h2>
+
+<table border="1">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Docteur</th>
+            <th>Statut</th>
+            <th>Durée</th>
+            <th>Motif</th>
+            <th>Ordonnance</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for rdv in rendez_vous %}
+        <tr>
+            <td>{{ rdv.appointment_date|date:"d/m/Y H:i" }}</td>
+            <td>Dr. {{ rdv.doctor.first_name }} {{ rdv.doctor.last_name }} ({{ rdv.doctor.username }})</td>
+            <td>{{ rdv.get_status_display }}</td>
+            <td>{{ rdv.duration_minutes }} min</td>
+            <td>{{ rdv.reason }}</td>
+            <td>
+                {% if rdv.prescription %}
+                    <a href="{{ rdv.prescription.url }}">Ordonnance (PDF)</a>
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+            <td>
+                {% if rdv.status == 'PENDING' %}
+                    <a href="{% url 'updateRDVPatient' rdv.pk %}">Modifier</a>
+                {% else %}
+                    <span title="Seuls les rendez-vous en attente sont modifiables">Modifier</span>
+                {% endif %}
+                -
+                <a href="{% url 'deleteRDVPatient' rdv.pk %}">Supprimer</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7">Aucun rendez-vous pour ce patient.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{% url 'listePatients' %}">Retour à la liste des patients</a>
+{% endblock %}

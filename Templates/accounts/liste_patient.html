@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Liste des patients{% endblock %}
+{% block content %}
+
+
+
+<h1>Liste des patients --- {% if user.is_authenticated %}
+Bienvenue, {{ user.username }} -
+    <form method="post" action="{% url 'logout' %}" style="display:inline">
+        {% csrf_token %}
+        <button type="submit">Déconnexion</button>
+    </form>
+{% endif %}</h1>
+
+<table border="1">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Nom d'utilisateur</th>
+            <th>CIN</th>
+            <th>Téléphone</th>
+            <th>Date de naissance</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for p in patients %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ p.username }}</td>
+            <td>{{ p.national_id }}</td>
+            <td>{{ p.phone }}</td>
+            <td>{{ p.birth_date }}</td>
+            <td>
+                <a href="{% url 'listeRendezVous' p.pk %}">Rendez-vous</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">Aucun patient pour le moment.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
