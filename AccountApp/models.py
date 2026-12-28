@@ -65,7 +65,9 @@ class Patient(User):
 
 class Specialty(models.Model):
     name=models.CharField(max_length=255)
+    created_at=models.DateTimeField(auto_now_add=True)
+    updated_at=models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = "Spécialités",
-        verbose_name_plural = "Spécialité"
+        verbose_name = "Spécialité",
+        verbose_name_plural = "Spécialités"

@@ -53,7 +53,7 @@ class ListPatient(LoginRequiredMixin,ListView):
     context_object_name='patients'
 
 class MesRdvs(LoginRequiredMixin,ListView):
-    #model = Appointment
+    model = Appointment
     context_object_name = 'rendez_vous'
     template_name = 'accounts/RendezVousByPatient.html'
     def get_queryset(self):
